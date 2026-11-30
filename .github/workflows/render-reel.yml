@@ -1,0 +1,22 @@
+name: Render reel
+on:
+  push:
+    branches: [carousel-automation]
+    paths:
+      - 'scripts/render_reel.py'
+      - '.github/workflows/render-reel.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk ffmpeg
+      - run: python -m pip install Pillow
+      - run: python scripts/render_reel.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/reels
+          git diff --cached --quiet || (git commit -m "Render finance reel" && git push)
